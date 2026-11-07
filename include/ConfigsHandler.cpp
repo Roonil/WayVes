@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <sys/wait.h>
 
 #include "ConfigsHandler.h"
 #include "GApplicationHandler.h"
@@ -157,5 +158,9 @@ ConfigsHandler::~ConfigsHandler()
 {
     for (int i = 0; i < childrenPIDs.size(); i++) {
         kill(childrenPIDs.at(i), SIGTERM);
+    }
+
+    for (int i = 0; i < childrenPIDs.size(); i++) {
+        waitpid(childrenPIDs.at(i), NULL, 0);
     }
 }

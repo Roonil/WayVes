@@ -45,3 +45,12 @@ Oh, you can get something like this too:<br>
 ![Clock](assets/Clock.webp)
 <br>
 Shows the current time, along with the currently-playing media's progress as colors that go around the clock, all made possible by just piping in the data you want!
+
+# License
+
+WayVes is licensed under the GNU General Public License v3.0 only (GPL-3.0-only), see [LICENSE](LICENSE).
+
+Bundled third-party code keeps its own license:
+
+- [CLI11](https://github.com/CLIUtils/CLI11) (`include/CLI/`): BSD-3-Clause, see [include/CLI/LICENSE](include/CLI/LICENSE)
+- Periodic Perlin noise from [webgl-noise](https://github.com/stegu/webgl-noise) (`shaders/ncs/fragment/1.frag`): MIT, notice in the file

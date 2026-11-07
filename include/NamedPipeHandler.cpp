@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <sys/un.h>
 #include <algorithm>
+#include <cerrno>
+#include <sys/wait.h>
 
 void NamedPipeHandler::createFIFOAtPath(std::string fifoPath)
 {
@@ -106,7 +108,11 @@ void NamedPipeHandler::listenForPipeInputs()
 {
     while (1)
     {
-        int ret = poll(fds, classNames.size() + 1, -1);
+        int ret = poll(fds, classNames.size() + 1, 1000);
+
+        if (waitpid(-1, NULL, WNOHANG) == -1 && errno == ECHILD)
+            std::exit(EXIT_SUCCESS);
+
         if (ret > 0)
         {
 

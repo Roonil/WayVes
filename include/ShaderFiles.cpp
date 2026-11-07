@@ -34,6 +34,18 @@ std::string ShaderFiles::LoadFile(std::string fileName)
     return shaderCode;
 }
 
+std::string ShaderFiles::copyHint(std::string fileName)
+{
+    std::error_code error;
+
+    std::string shadersDirectory = std::string(WAYVES_DATA_DIR) + "/shaders";
+
+    if (!fs::exists(fs::path(shadersDirectory) / fileName, error))
+        return "";
+
+    return "\nCopy the shipped shaders with: cp -r " + shadersDirectory + "/* " + directoryPrefix;
+}
+
 std::size_t ShaderFiles::getIdx(std::string line, std::size_t startIdx, bool isSpace)
 {
     while (
@@ -201,7 +213,7 @@ std::string ShaderFiles::process_includes(
 
             if (includedFile.empty()) {
                 Errors::throwError(
-                    "does not exist, or has empty contents!",
+                    "does not exist, or has empty contents!" + copyHint(fileName),
                     fileName,
                     "",
                     1);
@@ -355,7 +367,7 @@ void ShaderFiles::reloadFile()
     if (fileContent.empty()) {
         if (index == 1 && shaderType == ShaderTypes::FRAGMENT)
             Errors::throwError(
-                "Shader '" + shaderName + "' not found.",
+                "Shader '" + shaderName + "' not found." + copyHint(shaderName),
                 "",
                 "");
 
@@ -432,7 +444,7 @@ void ShaderFiles::loadShaders(
 
             if (idx == 1 && shaderType == ShaderTypes::FRAGMENT)
                 Errors::throwError(
-                    "Shader '" + shaderName + "' not found.",
+                    "Shader '" + shaderName + "' not found." + copyHint(shaderName),
                     "",
                     "");
 
