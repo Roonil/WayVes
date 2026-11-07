@@ -62,7 +62,7 @@ Arguments::Arguments(int argc, char* args[])
     int p = 0;
 
     app.set_help_flag("--help", "Show help");
-    app.set_version_flag("-V,--version", "1.3.0");
+    app.set_version_flag("-V,--version", "1.4.0");
 
     auto shaderPropertiesGroup = app.add_option_group("Shader Properties");
     auto pipeWirePropertiesGroup = app.add_subcommand("audio", "Pipe Wire Properties");

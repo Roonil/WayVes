@@ -22,7 +22,8 @@ private:
     static void rendererThread(gpointer data);
 
     static void activateApplication(Configs* configs, GDBusConnection* conn);
-    static void onBusAcquired(GDBusConnection* conn, const gchar* name, gpointer configs);
+    static void onNameAcquired(GDBusConnection* conn, const gchar* name, gpointer configs);
+    static void onNameLost(GDBusConnection* conn, const gchar* name, gpointer configs);
 
 public:
     GApplicationHandler(Configs* configs, std::string instance);

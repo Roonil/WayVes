@@ -16,6 +16,7 @@
 class ShaderFiles {
 private:
     std::string LoadFile(std::string nm);
+    std::string copyHint(std::string fileName);
     std::size_t getIdx(std::string line, std::size_t startIdx, bool isSpace);
     std::string process_variable_replacement(std::string contentString, const std::map<std::string, std::string> variables, std::map<std::string, int>& vars);
     std::string process_includes(std::string content, std::string directory, std::string configName, std::map<std::string, std::string>& overridesMap, std::map<std::string, int>& vars);

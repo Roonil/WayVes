@@ -1,5 +1,4 @@
-#include "ncs/structs.glsl"
-
+#include ":ncs/structs.glsl"
 #include ":utils/post-processing/glow/structs.glsl"
 
 #define colorTracking 0
@@ -24,16 +23,16 @@ void setProps()
     fractalField.octaveMultiplier = 0.25;
     fractalField.octaveScale = 1.0;
     fractalField.complexity = 3;
-    fractalField.fScale = 9.473;
+    fractalField.fScale = 10 * 380. / resolution.x;
     fractalField.gamma = 1.0;
     fractalField.minVal = -5.0;
     fractalField.maxVal = 5.0;
 
-    fractalField.flows = vec4(0, 3.8, 0, 1.3);
+    fractalField.flows = vec4(0, 3.8, 0, 1.3) * resolution.x / 380.;
     fractalField.displacements = vec3(.3884 * resolution.x, .3884 * resolution.x - 20, .3884 * resolution.x - 5);
 
     sphere.radius = .7236 * resolution.x;
-    sphere.feather = 0.45;
+    sphere.feather = 0.5;
 }
 
 void modifyNoiseCoordinates(inout vec4 coords)

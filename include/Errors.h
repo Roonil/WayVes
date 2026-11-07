@@ -4,6 +4,10 @@
 #include <iostream>
 #include <string>
 
+#ifndef WAYVES_DATA_DIR
+#define WAYVES_DATA_DIR "/usr/local/share/WayVes"
+#endif
+
 class Errors {
 public:
     static void throwError(std::string errorMessage, std::string errorContext = "", std::string prefix = "", int tolerable = 0)

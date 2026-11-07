@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <cctype>
+#include <filesystem>
 #include "Errors.h"
 #include "YAMLConfig.h"
 #include <cyaml/cyaml.h>
@@ -222,13 +223,27 @@ void YAMLConfig::initialiseDefaultValues(YAMLConfig *config)
 void YAMLConfig::loadYaml(YAMLConfig **config, std::string configFileName, std::string directoryPrefix)
 {
 
-    cyaml_err_t err = cyaml_load_file(((std::string(configFileName == "" ? directoryPrefix + "config" : directoryPrefix + configFileName) + std::string(".yaml")).c_str()), &libCYAMLConfig,
+    std::string yamlFileName = (configFileName == "" ? "config" : configFileName) + std::string(".yaml");
+    std::string yamlPath = directoryPrefix + yamlFileName;
+
+    cyaml_err_t err = cyaml_load_file(yamlPath.c_str(), &libCYAMLConfig,
                                       &config_schema, (void **)config, NULL);
 
     if (err != CYAML_OK)
     {
+        std::string starterConfigsDirectory = std::string(WAYVES_DATA_DIR) + "/starter-configs";
+        std::string copyHint = "";
+        std::error_code error;
 
-        Errors::throwError(configFileName + ".yaml", std::string(cyaml_strerror(err)));
+        std::string advancedConfigsDirectory = std::string(WAYVES_DATA_DIR) + "/advanced-configs";
+
+        if (err == CYAML_ERR_FILE_OPEN && std::filesystem::exists(std::filesystem::path(starterConfigsDirectory) / yamlFileName, error))
+            copyHint = "\nCopy the starter configs with: cp -r " + starterConfigsDirectory + "/* " + directoryPrefix;
+
+        if (err == CYAML_ERR_FILE_OPEN && std::filesystem::is_directory(advancedConfigsDirectory, error))
+            copyHint += "\nMore example configs are in " + advancedConfigsDirectory + "/, copy a folder's contents into " + directoryPrefix + " to use one";
+
+        Errors::throwError(yamlPath + copyHint, std::string(cyaml_strerror(err)));
         return;
     }
 

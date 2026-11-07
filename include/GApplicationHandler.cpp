@@ -97,9 +97,19 @@ void GApplicationHandler::activateApplication(Configs* configs, GDBusConnection*
     }
 }
 
-void GApplicationHandler::onBusAcquired(GDBusConnection* conn, const gchar* name, gpointer configs)
+void GApplicationHandler::onNameAcquired(GDBusConnection* conn, const gchar* name, gpointer configs)
 {
     activateApplication((Configs*)configs, conn);
+}
+
+void GApplicationHandler::onNameLost(GDBusConnection* conn, const gchar* name, gpointer configs)
+{
+    Configs* currentConfigs = (Configs*)configs;
+
+    if (conn == NULL)
+        Errors::throwError("Could not connect to the session bus", currentConfigs->audioName, "For");
+
+    Errors::throwError("Audio is already running on instance '" + currentConfigs->instance + "'", currentConfigs->audioName, "For");
 }
 
 GApplicationHandler::GApplicationHandler(Configs* configs, std::string instance)
@@ -119,7 +129,7 @@ GApplicationHandler::GApplicationHandler(Configs* configs, std::string instance)
 void GApplicationHandler::runApp()
 {
     g_bus_own_name(G_BUS_TYPE_SESSION, busName.c_str(),
-        G_BUS_NAME_OWNER_FLAGS_NONE, onBusAcquired, NULL, NULL, configs, NULL);
+        G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE, NULL, onNameAcquired, onNameLost, configs, NULL);
     g_main_loop_run(loop);
 }
 
