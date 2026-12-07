@@ -809,6 +809,8 @@ void main()
     particle.fragment = fragment;
 
     particle.fragment.currentAngle = currentAngle;
+    particle.fragment.currentCenterAngle = currentCenterAngle;
+    particle.fragment.coords = bar.fragment.coords;
     particle.fragment.distanceFromCenter = dist;
     particle.fragment.n = actualN;
     particle.fragment.lastN = lastN;

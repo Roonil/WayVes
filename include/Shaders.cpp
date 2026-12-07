@@ -145,7 +145,7 @@ void FragmentShader::compileShaderSource(
 
     for (int i = 0; i < count; i++) {
         glGetActiveUniform(*glProgram, (GLuint)i, 512, &length, &size, &type, name);
-        (*args->uniformLocations)[name] = i;
+        (*args->uniformLocations)[name] = glGetUniformLocation(*glProgram, name);
         (*args->uniformTypes)[name] = type;
     }
 
@@ -331,7 +331,11 @@ void FragmentShader::updateUniforms(int windowWidth, int windowHeight, int leftA
         std::string variableName = uniformsIterator->first;
         std::string variableValue = uniformValues[variableName];
 
-        int uniformLoc = uniformLocations[variableName];
+        auto locationIterator = uniformLocations.find(variableName);
+        if (locationIterator == uniformLocations.end() || locationIterator->second < 0)
+            continue;
+
+        int uniformLoc = locationIterator->second;
         int type = uniformTypes[variableName];
 
         double numArray[4] = { 0, 0, 0, 0 };

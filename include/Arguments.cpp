@@ -62,7 +62,10 @@ Arguments::Arguments(int argc, char* args[])
     int p = 0;
 
     app.set_help_flag("--help", "Show help");
-    app.set_version_flag("-V,--version", "1.4.0");
+#ifndef WAYVES_VERSION
+#define WAYVES_VERSION "1.4.1"
+#endif
+    app.set_version_flag("-V,--version", WAYVES_VERSION);
 
     auto shaderPropertiesGroup = app.add_option_group("Shader Properties");
     auto pipeWirePropertiesGroup = app.add_subcommand("audio", "Pipe Wire Properties");
