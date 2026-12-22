@@ -1,10 +1,10 @@
 # WayVes
 
-<figure>
-  <img src="assets/logo.webp" alt="WayVes Logo">
-  <figcaption>Rendered at 60 FPS using WayVes, <a href="starter-configs/wayves_logo.glsl">Configuration file here</a>
-</figcaption>
-</figure>
+<p align="center">
+  <img src="assets/logo.webp" alt="WayVes Logo"><br>
+  <sub>Rendered at 60 FPS using WayVes, <a href="starter-configs/wayves_logo.glsl">Configuration file here</a>
+</sub>
+</p>
 
 ---
 WayVes (**Way**land **V**isualis**e**r**s**) is an OpenGL-driven Visualiser Framework for Linux, on Wayland. Utilises PipeWire to capture Audio Data from Input or Output Devices, and displays the Visuals using the Wayland Layer Shell Protocol, specifically the GTK4 implementation of the Protocol.
