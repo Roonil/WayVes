@@ -40,7 +40,7 @@
         "sample-hybrid-weight": {
           "type": "number",
           "minimum": 0,
-          "default": 0.65,
+          "default": 0.065,
           "maximum": 1,
           "description": "Should be provided in the range (0, 1). Higher values favor averaged results. For $(sample-mode) : 2 only."
         },
@@ -342,7 +342,7 @@
         },
         "fragment-size": {
           "type": "integer",
-          "description": "Represents the actual amount of audio samples that get sent to the Shaders for Visualisation."
+          "description": "Represents the actual amount of audio samples that get sent to the Shaders for Visualisation. Has to be a power of two when $(apply-fft) is on, and at least half of $(sample-size), or a quarter of it with $(apply-fft) off."
         },
         "capture-mic": {
           "type": "boolean",
@@ -355,6 +355,16 @@
         "audio-format": {
           "type": "string",
           "description": "Specifies the Audio Format in which audio will be captured. Consumed by PipeWire."
+        }
+      },
+      "if": {
+        "properties": { "apply-fft": { "const": true } }
+      },
+      "then": {
+        "properties": {
+          "fragment-size": {
+            "enum": [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144]
+          }
         }
       }
     },

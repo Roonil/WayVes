@@ -26,14 +26,17 @@ in vec4 r_ngl_FragCoord;
 #ifndef PI
 #define PI 3.14159265359
 #endif
+
+#ifndef RAD_PI
 #define RAD_PI PI / 180.
+#endif
 
 #define initialiseRotateObject(I) Rotate rotate##I;
 #expand initialiseRotateObject postProcessingNumber
 
 void defaultRotateValues(inout Rotate rotate)
 {
-    rotate.transform = IDENTITY_MATRIX;
+    rotate.transform = mat2(vec2(1, 0), vec2(0, 1));
     rotate.center = vec2(resolution) / 2.;
     rotate.angle = 0;
     rotate.coords = gl_FragCoord.xy;
@@ -58,6 +61,9 @@ void main()
     float angle = rotate.angle * RAD_PI;
     float angleSin = sin(angle), angleCos = cos(angle);
 
-    vec2 uv = (rotate.transform * mat2(vec2(angleCos, -angleSin), vec2(angleSin, angleCos)) * (rotate.coords - rotate.center) + rotate.center) / resolution.xy;
+    vec2 uv = (rotate.transform * mat2(vec2(angleCos, -angleSin), vec2(angleSin, angleCos)) *
+                   (rotate.coords - rotate.center) +
+               rotate.center) /
+              resolution.xy;
     FragColor = texture(tex, uv);
 }

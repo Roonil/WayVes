@@ -143,6 +143,9 @@ void FragmentShader::compileShaderSource(
     int length, size;
     GLenum type;
 
+    if (isValid)
+        args->uniformLocations->clear();
+
     for (int i = 0; i < count; i++) {
         glGetActiveUniform(*glProgram, (GLuint)i, 512, &length, &size, &type, name);
         (*args->uniformLocations)[name] = glGetUniformLocation(*glProgram, name);
@@ -178,6 +181,7 @@ void FragmentShader::compileShaderSource(
 
     for (int i = 0; i < numAtomicTextures; i++) {
 
+        glDeleteTextures(1, &atomicImageTexture[i]);
         glGenTextures(1, &atomicImageTexture[i]);
         glBindTexture(GL_TEXTURE_2D, atomicImageTexture[i]);
         glTexStorage2D(GL_TEXTURE_2D, 1, GL_R32UI, windowWidth, windowHeight);
@@ -200,6 +204,7 @@ void FragmentShader::compileShaderSource(
 
     for (int i = 0; i < numImageTextures; i++) {
 
+        glDeleteTextures(1, &imageTexture[i]);
         glGenTextures(1, &imageTexture[i]);
         glBindTexture(GL_TEXTURE_2D, imageTexture[i]);
         glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA32F, windowWidth, windowHeight);

@@ -19,14 +19,12 @@ void Files::setupShaderFiles(std::map<std::string, std::string> overridesMap, Po
 
         auto postProcessingPassesIterator = postProcessingPasses.find(postProcessingShaderName);
         if (postProcessingPassesIterator != postProcessingPasses.end())
-            offset = postProcessingPasses[postProcessingShaderName];
-
-        else
-            postProcessingPasses[postProcessingShaderName] = postProcessingShaders[i].passes;
+            offset = postProcessingPassesIterator->second;
 
         int postProcessingNumber = postProcessingShaders[i].passes + offset;
+        postProcessingPasses[postProcessingShaderName] = postProcessingNumber;
 
-        for (int j = 1; j <= postProcessingNumber; j++) {
+        for (int j = offset + 1; j <= postProcessingNumber; j++) {
             ShaderFiles *postProcessingTempFragmentFile, *postProcessingTempVertexFile;
 
             if (j == 1 && i == 0) {

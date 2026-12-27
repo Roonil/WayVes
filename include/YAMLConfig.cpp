@@ -73,8 +73,17 @@ void YAMLConfig::initialiseDefaultValues(YAMLConfig *config)
             initialisePipewireSettings(currentAudio->pipewireSettings);
         }
 
+        if (currentAudio->pipewireSettings->audioFormat == NULL)
+            currentAudio->pipewireSettings->audioFormat = (char *)"F32_LE";
+
         currentAudio->pipewireSettings->ownsAudioFormat = false;
         currentAudio->pipewireSettings->ownsTargetObject = false;
+
+        if (currentAudio->pipewireSettings->fragmentSize < PipeWireHandler::minimumFragmentSize(currentAudio->pipewireSettings->sampleSize, currentAudio->pipewireSettings->applyFFT))
+            Errors::throwError("Fragment Size cannot be smaller than SampleSize/2, or SampleSize/4 with apply-fft off", std::string(currentAudio->audioName), "For");
+
+        if (!PipeWireHandler::isFragmentSizeUsable(currentAudio->pipewireSettings->fragmentSize, currentAudio->pipewireSettings->applyFFT))
+            Errors::throwError("Fragment Size has to be a power of two with apply-fft on", std::string(currentAudio->audioName), "For");
 
         AudioOverride *currentGlobalAudioOverride = currentAudio->audioOverrides;
 
@@ -142,7 +151,7 @@ void YAMLConfig::initialiseDefaultValues(YAMLConfig *config)
                     continue;
                 if (currentPaintableConfig->className == NULL)
                 {
-                    char *className = new char[strlen(currentShader->className + 10)];
+                    char *className = new char[strlen(currentShader->className) + strlen("_paintable") + 1];
                     strcpy(className, currentShader->className);
                     strcat(className, "_paintable");
 

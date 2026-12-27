@@ -63,7 +63,7 @@ Arguments::Arguments(int argc, char* args[])
 
     app.set_help_flag("--help", "Show help");
 #ifndef WAYVES_VERSION
-#define WAYVES_VERSION "1.4.1"
+#define WAYVES_VERSION "1.4.2"
 #endif
     app.set_version_flag("-V,--version", WAYVES_VERSION);
 

@@ -32,21 +32,21 @@ void PipeWireHandler::processAudioBuffer(void* userdata)
     n_channels = pipeWireSetting->channels;
     n_samples = spaBuffer->datas[0].chunk->size / sizeof(float);
 
-    int offset = pipeWireSetting->sampleSize / 4;
+    int offset = pipeWireSetting->applyFFT ? pipeWireSetting->sampleSize / 4 : 0;
 
     for (n = 0; n < n_samples; n++) {
 
-        if (pipeWireSetting->filledIdx <= pipeWireSetting->sampleSize / 2) {
-            pipeWireSetting->audioBuffer[pipeWireSetting->filledIdx] = samples[n];
-            pipeWireSetting->filledIdx++;
-        } else {
+        pipeWireSetting->audioBuffer[pipeWireSetting->filledIdx] = samples[n];
+        pipeWireSetting->filledIdx++;
+
+        if (pipeWireSetting->filledIdx >= pipeWireSetting->sampleSize / 2) {
 
             memmove(pipeWireSetting->br, &pipeWireSetting->br[pipeWireSetting->sampleSize / 4 + offset],
                 (pipeWireSetting->fragmentSize - (pipeWireSetting->sampleSize / 4) - offset) * sizeof(float));
             memmove(pipeWireSetting->bl, &pipeWireSetting->bl[pipeWireSetting->sampleSize / 4 + offset],
                 (pipeWireSetting->fragmentSize - (pipeWireSetting->sampleSize / 4) - offset) * sizeof(float));
 
-            for (int k = 0, i = 0; i < pipeWireSetting->sampleSize / 2; i += 1 + (pipeWireSetting->applyFFT ? 1 : 0), k += 1 + (pipeWireSetting->applyFFT ? 1 : 0)) {
+            for (int k = 0, i = 0; i < pipeWireSetting->sampleSize / 2; i += 2, k += pipeWireSetting->applyFFT ? 2 : 1) {
 
                 int idx = (pipeWireSetting->fragmentSize - (pipeWireSetting->sampleSize / 4) - offset) + k;
 
@@ -288,12 +288,22 @@ void* PipeWireHandler::runAudio(PipeWireHandler* pipeWireHandler)
     return NULL;
 }
 
+int PipeWireHandler::minimumFragmentSize(int sampleSize, bool applyFFT)
+{
+    return sampleSize / 4 + (applyFFT ? sampleSize / 4 : 0);
+}
+
+bool PipeWireHandler::isFragmentSizeUsable(int fragmentSize, bool applyFFT)
+{
+    return !applyFFT || (fragmentSize > 0 && (fragmentSize & (fragmentSize - 1)) == 0);
+}
+
 void PipeWireHandler::createPipeWireThread()
 {
     audioBuffer = new float[sampleSize / 2 + 1]();
 
-    br = new float[sampleSize * 4]();
-    bl = new float[sampleSize * 4]();
+    br = new float[fragmentSize + 2]();
+    bl = new float[fragmentSize + 2]();
 
     rb = new float[fragmentSize]();
     lb = new float[fragmentSize]();
@@ -323,6 +333,21 @@ int PipeWireHandler::queueDataToPipeWire(struct spa_loop* loop, bool async, uint
     if (audioArguments->audioName != pipeWireHandler->audioName) {
         delete audioArguments;
         return 0;
+    }
+
+    if (audioArguments->fragmentSize.value_or(pipeWireHandler->fragmentSize)
+        < minimumFragmentSize(audioArguments->sampleSize.value_or(pipeWireHandler->sampleSize), audioArguments->applyFFT.value_or(pipeWireHandler->applyFFT))) {
+        Errors::throwError("Fragment Size cannot be smaller than SampleSize/2, or SampleSize/4 with apply-fft off. Keeping the old sizes", std::string(pipeWireHandler->audioName), "For", 1);
+        audioArguments->fragmentSize.reset();
+        audioArguments->sampleSize.reset();
+        audioArguments->applyFFT.reset();
+    }
+
+    if (!isFragmentSizeUsable(audioArguments->fragmentSize.value_or(pipeWireHandler->fragmentSize), audioArguments->applyFFT.value_or(pipeWireHandler->applyFFT))) {
+        Errors::throwError("Fragment Size has to be a power of two with apply-fft on. Keeping the old sizes", std::string(pipeWireHandler->audioName), "For", 1);
+        audioArguments->fragmentSize.reset();
+        audioArguments->sampleSize.reset();
+        audioArguments->applyFFT.reset();
     }
 
     bool isModified = (audioArguments->targetObject.has_value() && (std::string(pipeWireHandler->targetObject == NULL ? "" : pipeWireHandler->targetObject) != std::string(audioArguments->targetObject.value())))
@@ -370,14 +395,15 @@ int PipeWireHandler::queueDataToPipeWire(struct spa_loop* loop, bool async, uint
         delete[] pipeWireHandler->audioBuffer;
         pipeWireHandler->audioBuffer = new float[pipeWireHandler->sampleSize / 2 + 1]();
         pipeWireHandler->filledIdx = 0;
-        delete[] pipeWireHandler->br;
-        delete[] pipeWireHandler->bl;
-        pipeWireHandler->br = new float[pipeWireHandler->sampleSize * 4]();
-        pipeWireHandler->bl = new float[pipeWireHandler->sampleSize * 4]();
     }
 
     if (pipeWireHandler->fragmentSize != audioArguments->fragmentSize.value_or(pipeWireHandler->fragmentSize)) {
         pipeWireHandler->fragmentSize = audioArguments->fragmentSize.value();
+
+        delete[] pipeWireHandler->br;
+        delete[] pipeWireHandler->bl;
+        pipeWireHandler->br = new float[pipeWireHandler->fragmentSize + 2]();
+        pipeWireHandler->bl = new float[pipeWireHandler->fragmentSize + 2]();
 
         delete[] pipeWireHandler->rb;
         delete[] pipeWireHandler->lb;

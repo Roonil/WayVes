@@ -55,7 +55,7 @@ void defaultGlowValues(inout Glow glow)
     glow.colorInfluence = 1;
 
     glow.quality = 4;
-    vec4 color = vec4(0.5, 0.5, 0.5, 1.0);
+    glow.color = vec4(0.5, 0.5, 0.5, 1.0);
     glow.brightnessOffset = .0;
     glow.lightStrength = .5;
 }

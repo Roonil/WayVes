@@ -56,6 +56,9 @@ public:
 
     ~PipeWireHandler();
 
+    static int minimumFragmentSize(int sampleSize, bool applyFFT);
+    static bool isFragmentSizeUsable(int fragmentSize, bool applyFFT);
+
     void createPipeWireThread();
 
     void updateData(AudioArguments *newData);
